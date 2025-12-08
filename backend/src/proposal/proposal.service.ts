@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Proposal, ProposalStatus } from '../entities/proposal.entity';
@@ -28,10 +28,11 @@ export class ProposalService {
         });
 
         if (!rfp || !vendor) {
-            throw new Error('RFP or Vendor not found');
+            throw new NotFoundException('RFP or Vendor not found');
         }
 
         // Use AI to parse vendor response
+        console.log('Calling AI service to parse response...');
         const parsedData = await this.aiService.parseVendorResponse(
             parseProposalDto.emailBody,
             rfp,

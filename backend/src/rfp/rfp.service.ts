@@ -78,4 +78,8 @@ export class RfpService {
         await this.rfpRepository.update(id, updateData);
         return this.findOne(id);
     }
+
+    async remove(id: string): Promise<void> {
+        await this.rfpRepository.delete(id);
+    }
 }

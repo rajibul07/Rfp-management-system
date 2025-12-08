@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete } from '@nestjs/common';
 import { RfpService } from './rfp.service';
 import { CreateRFPDto, SendRFPDto } from './dto/create-rfp.dto';
 
@@ -29,5 +29,10 @@ export class RfpController {
     @Put(':id')
     update(@Param('id') id: string, @Body() updateData: any) {
         return this.rfpService.update(id, updateData);
+    }
+
+    @Delete(':id')
+    remove(@Param('id') id: string) {
+        return this.rfpService.remove(id);
     }
 }

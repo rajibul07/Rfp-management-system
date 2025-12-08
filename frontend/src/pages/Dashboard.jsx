@@ -58,6 +58,33 @@ function Dashboard() {
         );
     }
 
+    const handleDelete = async (e, id) => {
+        e.stopPropagation(); // Prevent navigation to details page
+        if (window.confirm('Are you sure you want to delete this RFP? This action cannot be undone.')) {
+            try {
+                await rfpAPI.delete(id);
+                // Update local state and stats
+                const newRfps = rfps.filter((r) => r.id !== id);
+                setRfps(newRfps);
+
+                // Recalculate stats immediately
+                const sent = newRfps.filter((r) => r.status === 'sent').length;
+                const draft = newRfps.filter((r) => r.status === 'draft').length;
+                const totalProposals = newRfps.reduce((sum, r) => sum + (r.proposals?.length || 0), 0);
+
+                setStats({
+                    total: newRfps.length,
+                    sent,
+                    draft,
+                    proposals: totalProposals,
+                });
+            } catch (error) {
+                console.error('Failed to delete RFP:', error);
+                alert('Failed to delete RFP. Please try again.');
+            }
+        }
+    };
+
     return (
         <div className="fade-in">
             <div className="flex-between mb-lg">
@@ -102,7 +129,7 @@ function Dashboard() {
                             <div
                                 key={rfp.id}
                                 className="card"
-                                style={{ padding: '1.5rem', cursor: 'pointer' }}
+                                style={{ padding: '1.5rem', cursor: 'pointer', position: 'relative' }}
                                 onClick={() => (window.location.href = `/rfp/${rfp.id}`)}
                             >
                                 <div className="flex-between">
@@ -118,8 +145,22 @@ function Dashboard() {
                                             </span>
                                         </div>
                                     </div>
-                                    <div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                                         {getStatusBadge(rfp.status)}
+                                        <button
+                                            className="btn btn-danger btn-sm"
+                                            style={{
+                                                padding: '0.25rem 0.5rem',
+                                                fontSize: '0.8rem',
+                                                backgroundColor: '#ef4444',
+                                                color: 'white',
+                                                border: 'none',
+                                                borderRadius: '0.25rem'
+                                            }}
+                                            onClick={(e) => handleDelete(e, rfp.id)}
+                                        >
+                                            Delete
+                                        </button>
                                     </div>
                                 </div>
                             </div>

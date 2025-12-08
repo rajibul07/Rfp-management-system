@@ -15,6 +15,7 @@ export const rfpAPI = {
     getAll: () => api.get('/api/rfps'),
     getOne: (id) => api.get(`/api/rfps/${id}`),
     update: (id, data) => api.put(`/api/rfps/${id}`, data),
+    delete: (id) => api.delete(`/api/rfps/${id}`),
     sendToVendors: (id, vendorIds) =>
         api.post(`/api/rfps/${id}/send`, { vendorIds }),
 };

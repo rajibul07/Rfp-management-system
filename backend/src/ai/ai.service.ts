@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
@@ -9,8 +9,12 @@ export class AiService {
 
     constructor(private configService: ConfigService) {
         const apiKey = this.configService.get<string>('gemini.apiKey');
+        if (!apiKey) {
+            console.error('GEMINI_API_KEY is not defined in environment variables');
+            throw new Error('GEMINI_API_KEY is not defined');
+        }
         this.genAI = new GoogleGenerativeAI(apiKey);
-        this.model = this.genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+        this.model = this.genAI.getGenerativeModel({ model: 'gemini-flash-latest' });
     }
 
     /**
@@ -111,7 +115,16 @@ Return ONLY the JSON, no additional text or markdown formatting.`;
             return JSON.parse(cleanedResponse.trim());
         } catch (error) {
             console.error('Error parsing vendor response:', error);
-            throw new Error('Failed to parse vendor response');
+            // Log full error details if available
+            if (error.response) {
+                console.error('Gemini API Error Response:', JSON.stringify(error.response, null, 2));
+            }
+
+            if (error.message && error.message.includes('Quota exceeded')) {
+                throw new HttpException('AI Quota exceeded. Please try again later.', HttpStatus.TOO_MANY_REQUESTS);
+            }
+
+            throw error; // Rethrow original error to see details in main log
         }
     }
 

@@ -59,7 +59,8 @@ function Proposals() {
             loadData();
         } catch (error) {
             console.error('Failed to parse proposal:', error);
-            alert('Failed to parse proposal. Please try again.');
+            const errorMessage = error.response?.data?.message || 'Failed to parse proposal. Please try again.';
+            alert(errorMessage);
         } finally {
             setParsing(false);
         }
